@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Control de Asistencia</title>
+    <style>
+        .denegado { color: red; }
+        .concedido { color: green; }
+        .socio-item { border-bottom: 1px solid #ccc; padding: 10px; display: flex; justify-content: space-between; }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>Paso de Lista</h1>
+    <input type="text" id="buscador" placeholder="Buscar por nombre o ID..." onkeyup="buscar()">
+    
+    <div id="resultados" style="margin-top: 20px;">
+        </div>
+
+    <script>
+        async function buscar() {
+            const q = document.getElementById("buscador").value;
+            const res = await fetch(`http://127.0.0.1:8000/gym/buscar-socio/?q=${q}`);
+            const socios = await res.json();
+            
+            const div = document.getElementById("resultados");
+            div.innerHTML = "";
+
+            socios.forEach(s => {
+                const item = document.createElement("div");
+                item.className = "socio-item";
+                const status = s.pago_acreditado === 1 ? "concedido" : "denegado";
+                
+                item.innerHTML = `
+                    <span><strong>#${s.id}</strong> - ${s.username} (${s.plan})</span>
+                    <span class="${status}">${s.pago_acreditado === 1 ? 'PAGADO' : 'PENDIENTE'}</span>
+                    <button onclick="marcarEntrada(${s.id})" ${s.pago_acreditado === 0 ? 'disabled' : ''}>
+                        Registrar Entrada
+                    </button>
+                `;
+                div.appendChild(item);
+            });
+        }
+
+        async function marcarEntrada(id) {
+            const res = await fetch("http://127.0.0.1:8000/gym/registrar-entrada/", {
+                method: "POST",
+                body: JSON.stringify({ socio_id: id }),
+                headers: { "Content-Type": "application/json" }
+            });
+            const data = await res.json();
+            alert(data.mensaje || data.error);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+/* Variables de color optimizadas */
+:root {
+    --bg-dark: #0f0f0f;         /* Fondo más profundo */
+    --bg-card: #1a1a1a;         /* Fondo de tarjetas */
+    --bg-input: #252525;
+    --accent: #ff4d00;          /* Naranja deportivo */
+    --accent-hover: #ff6a29;
+    --success: #2ecc71;         /* Para pagos acreditados */
+    --danger: #e74c3c;          /* Para deudas o cerrar sesión */
+    --text-main: #f5f5f5;
+    --text-dim: #a0a0a0;
+    --border: #333333;
+    --shadow: 0 8px 32px rgba(0,0,0,0.6);
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.6;
+}
+
+/* Navegación Refinada */
+nav {
+    background: var(--bg-card);
+    width: 95%;
+    max-width: 1000px;
+    padding: 0;
+    border-radius: 12px;
+    margin-bottom: 40px;
+    display: flex;
+    justify-content: center;
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+nav a {
+    color: var(--text-dim);
+    padding: 15px 25px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+nav a:hover {
+    color: var(--text-main);
+    background: var(--accent);
+}
+
+/* Títulos con más impacto */
+h1, h2, h3 {
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+h1::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 4px;
+    background: var(--accent);
+    margin: 10px auto;
+}
+
+/* Grillas para Listado de Usuarios o Planes */
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 1100px;
+}
+
+/* Tarjetas Universales (Perfil, Socio, Calorías) */
+.card, .perfil-card, fieldset, .socio-item, .caloria-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    width: 100%;
+    box-sizing: border-box;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+}
+
+/* Estilos de Tabla para Administración */
+table {
+    width: 100%;
+    max-width: 1000px;
+    border-collapse: collapse;
+    background: var(--bg-card);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+th {
+    background: #252525;
+    color: var(--accent);
+    text-align: left;
+    padding: 15px;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+}
+
+tr:hover td {
+    color: var(--text-main);
+    background: #222;
+}
+
+/* Inputs mejorados */
+input, select, textarea {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: white;
+    padding: 14px;
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 20px;
+    font-size: 1rem;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 8px rgba(255, 77, 0, 0.3);
+}
+
+/* Botones */
+button, .btn-primary {
+    background-color: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: 0.3s ease;
+    width: 100%;
+    letter-spacing: 1px;
+}
+
+button:hover {
+    background-color: var(--accent-hover);
+    box-shadow: 0 5px 15px rgba(255, 77, 0, 0.4);
+}
+
+button:disabled {
+    background-color: #444;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Indicadores de Estado */
+.status-paid {
+    color: var(--success);
+    font-weight: bold;
+    font-size: 0.85rem;
+    background: rgba(46, 204, 113, 0.1);
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.status-debt {
+    color: var(--danger);
+    font-weight: bold;
+    font-size: 0.85rem;
+    background: rgba(231, 76, 60, 0.1);
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+/* Contador de Calorías Específico */
+.caloria-display {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 10px 0;
+}
+
+/* Cerrar Sesión */
+#cerrar-sesion {
+    background-color: transparent;
+    border: 2px solid var(--danger);
+    color: var(--danger);
+    margin-top: 30px;
+    width: auto;
+    padding: 10px 40px;
+}
+
+#cerrar-sesion:hover {
+    background-color: var(--danger);
+    color: white;
+}

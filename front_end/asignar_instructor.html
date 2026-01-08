@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <title>Asignar Instructor - Gym</title>
+</head>
+<body>
+    <div id="status-usuario" style="background: #f4f4f4; padding: 10px; margin-bottom: 20px;">
+        Cargando usuario...
+    </div>
+
+    <h3>Elige tu Entrenador</h3>
+    <div id="contenedor-instructores">
+        <p>Cargando entrenadores...</p>
+    </div>
+
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+<script>
+    // 1. Al cargar la página, verificamos sesión y cargamos instructores
+    window.onload = async () => {
+        try {
+            // Verificamos si hay sesión iniciada
+            const authRes = await fetch("http://127.0.0.1:8000/gym/quien-soy/", { 
+                credentials: "include" 
+            });
+            const userData = await authRes.json();
+
+            if (!userData.is_logged_in) {
+                alert("Debes iniciar sesión primero");
+                window.location.href = "login.html";
+                return;
+            }
+
+            document.getElementById("status-usuario").innerText = `Hola, ${userData.nombre || userData.username}. Elige a tu entrenador:`;
+
+            // Cargamos la lista de instructores
+            const response = await fetch("http://127.0.0.1:8000/gym/instructores/", { 
+                credentials: "include" // Importante para que Django sepa quién eres
+            });
+            const instructores = await response.json();
+            
+            const contenedor = document.getElementById("contenedor-instructores");
+            contenedor.innerHTML = ""; 
+
+            instructores.forEach(ins => {
+                const div = document.createElement("div");
+                div.style.border = "1px solid #ccc";
+                div.style.margin = "10px";
+                div.style.padding = "10px";
+                div.style.borderRadius = "8px";
+                
+                div.innerHTML = `
+                    <h4>${ins.nombre}</h4>
+                    <p>${ins.descripcion || 'Sin descripción'}</p>
+                    <button onclick="asignar(${ins.id})">Seleccionar este entrenador</button>
+                `;
+                contenedor.appendChild(div);
+            });
+        } catch (error) {
+            console.error("Error al cargar datos:", error);
+            document.getElementById("contenedor-instructores").innerText = "Error de conexión con el servidor.";
+        }
+    };
+
+    // 2. Función para asignar el instructor
+    async function asignar(id) {
+        // Obtenemos el token CSRF que Django puso en el HTML
+        const token = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+
+        try {
+            const response = await fetch("http://127.0.0.1:8000/gym/asignar-instructor/", {
+                method: "POST",
+                credentials: "include", // <--- VITAL para mantener la sesión
+                headers: { 
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": token // Requerido por Django para POST
+                },
+                body: JSON.stringify({ instructor_id: id })
+            });
+            
+            const res = await response.json();
+            
+            if (response.ok) {
+                alert("✅ " + res.mensaje);
+            } else {
+                alert("❌ " + (res.error || "Error al asignar"));
+            }
+        } catch (error) {
+            alert("Error de red al intentar asignar");
+        }
+    }
+</script>
+</body>
+</html>

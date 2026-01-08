@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Pagos - Admin</title>
+
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #333; color: white; }
+        .status-pendiente { color: orange; font-weight: bold; }
+        .status-pagado { color: green; font-weight: bold; }
+        button { cursor: pointer; padding: 8px 12px; }
+        .btn-acreditar { background-color: #28a745; color: white; border: none; border-radius: 4px; }
+        .btn-disabled { background-color: #ccc; cursor: not-allowed; }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>Panel de Administración: Control de Pagos</h1>
+    <button onclick="cargarSocios()">🔄 Actualizar Lista</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Plan Actual</th>
+                <th>Estado de Pago</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-socios">
+            </tbody>
+    </table>
+
+    <script>
+        // Función para cargar todos los socios
+        async function cargarSocios() {
+            const response = await fetch("http://127.0.0.1:8000/gym/lista-socios-admin/");
+            const socios = await response.json();
+            
+            const tbody = document.getElementById("tabla-socios");
+            tbody.innerHTML = "";
+
+            socios.forEach(s => {
+                const fila = document.createElement("tr");
+                
+                const estadoTexto = s.pago_acreditado === 1 ? "PAGADO" : "PENDIENTE";
+                const estadoClase = s.pago_acreditado === 1 ? "status-pagado" : "status-pendiente";
+                
+                // Si ya está pagado, desactivamos el botón
+                const botonHtml = s.pago_acreditado === 1 
+                    ? `<button class="btn-disabled" disabled>Acreditado</button>` 
+                    : `<button class="btn-acreditar" onclick="acreditar(${s.id})">Acreditar Pago</button>`;
+
+                fila.innerHTML = `
+                    <td>${s.id}</td>
+                    <td>${s.username}</td>
+                    <td>${s.plan}</td>
+                    <td class="${estadoClase}">${estadoTexto}</td>
+                    <td>${botonHtml}</td>
+                `;
+                tbody.appendChild(fila);
+            });
+        }
+
+        // Función para llamar a la API de acreditar pago que hicimos antes
+        async function acreditar(socioId) {
+            if (!confirm("¿Confirmas que el socio ha pagado su mensualidad?")) return;
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/gym/acreditar-pago/${socioId}/`, {
+                    method: "POST",
+                    credentials: "include"
+                });
+                
+                const res = await response.json();
+                
+                if (response.ok) {
+                    alert(res.mensaje);
+                    cargarSocios(); // Recargamos la tabla para ver el cambio
+                } else {
+                    alert("Error: " + res.error);
+                }
+            } catch (error) {
+                alert("Error de conexión con el servidor");
+            }
+        }
+
+        // Cargar al iniciar la página
+        window.onload = cargarSocios;
+    </script>
+</body>
+</html>

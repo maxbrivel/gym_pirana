@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil del Socio - Gym</title>
+    <style>
+        .menu { display: none; list-style: none; background: #eee; padding: 10px; }
+        .menu.show { display: block; }
+        .perfil-card { border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-top: 20px; }
+        #contenedor-info-plan { margin-top: 15px; padding: 10px; background-color: #f9f9f9; border-left: 5px solid #ccc; }
+    </style>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="menu-container">
+            <button class="menu-toggle" id="menu-toggle">Menú ☰</button>
+            <ul class="menu" id="menu">
+                <li><a href="asignar_instructor.html">Asignar Instructor</a></li>
+                <li><a href="ver_planes.html">Ver Planes</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <h1>Perfil del Socio</h1>
+    
+    <div id="datos-perfil" class="perfil-card">
+        <p>Cargando datos...</p>
+    </div>
+
+    <div id="contenedor-info-plan"></div>
+
+    <button id="cerrar-sesion">Cerrar Sesión</button>
+
+    <script>
+        // Toggle del Menú
+        document.getElementById('menu-toggle').addEventListener('click', () => {
+            document.getElementById('menu').classList.toggle('show');
+        });
+
+        // Función para cargar info del plan y estado de pago
+        async function mostrarVencimiento() {
+            try {
+                const response = await fetch("http://127.0.0.1:8000/gym/info-plan/", {
+                    credentials: "include"
+                });
+                const info = await response.json();
+
+                if (info.plan) {
+                    // 1. Construimos el mensaje de vencimiento
+                    let contenidoHTML = info.esta_vencido 
+                        ? `<b style="color:red;">⚠️ TU PLAN (${info.plan}) HA VENCIDO</b>` 
+                        : `✅ Tu plan <b>${info.plan}</b> vence en <b>${info.dias_restantes}</b> días (el ${info.vence})`;
+                    
+                    // 2. Agregamos la información del pago (AQUÍ ADENTRO)
+                    if (info.pago_acreditado === 1) {
+                        contenidoHTML += `<p style="color: green; font-weight: bold;">💳 Pago Acreditado: Tienes acceso al gym.</p>`;
+                    } else {
+                        contenidoHTML += `<p style="color: orange; font-weight: bold;">⚠️ Pago Pendiente: Pasa a recepción a pagar.</p>`;
+                    }
+
+                    document.getElementById("contenedor-info-plan").innerHTML = contenidoHTML;
+                }
+            } catch (error) {
+                console.log("No se pudo cargar la info del plan", error);
+            }
+        }
+
+        // Verificar Sesión y Cargar Datos
+        async function checkSession() {
+            try {
+                const response = await fetch("http://127.0.0.1:8000/gym/quien-soy/", {
+                    credentials: "include"
+                });
+                const data = await response.json();
+
+                if (!data.is_logged_in) {
+                    window.location.href = "login.html";
+                } else {
+                    // ACTUALIZAMOS ESTA PARTE PARA MOSTRAR ID E INSTRUCTOR
+                    document.getElementById('datos-perfil').innerHTML = `
+                        <h2>Bienvenido, ${data.nombre || data.username}</h2>
+                        <p><strong>ID de Socio:</strong> # ${data.id_socio}</p>
+                        <p><strong>Usuario:</strong> ${data.username}</p>
+                        <p><strong>Instructor:</strong> ${data.instructor}</p>
+                        <p><strong>Estado:</strong> Socio Activo</p>
+                    `;
+                    mostrarVencimiento();
+                }
+            } catch (error) {
+                console.error("Error de conexión");
+                document.getElementById('datos-perfil').innerHTML = "<p>Error al conectar con el servidor.</p>";
+            }
+        }
+        // Cerrar Sesión
+        document.getElementById('cerrar-sesion').addEventListener('click', async () => {
+            const response = await fetch("http://127.0.0.1:8000/gym/logout/", {
+                method: "POST",
+                credentials: "include"
+            });
+            
+            if (response.ok) {
+                alert("Sesión cerrada");
+                window.location.href = "login.html";
+            }
+        });
+
+        window.onload = checkSession;
+    </script>
+</body>
+</html>

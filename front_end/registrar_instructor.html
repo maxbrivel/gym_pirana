@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Socio - Gym</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <form id="registro-instructor">
+        
+        <h3>Registrar Nuevo Instructor</h3>
+        <div>
+            <label>Nombre Completo:</label>
+            <input type="text" name="nombre" required>
+        </div>
+        <div>
+            <label>Fecha de Nacimiento:</label>
+            <input type="date" name="nacimiento">
+        </div>
+        <div>
+            <label>Dirección:</label>
+            <input type="text" name="direccion">
+        </div>
+        <div>
+            <label>Descripción/Especialidad:</label>
+            <textarea name="descripcion"></textarea>
+        </div>
+        <button type="submit">Guardar Instructor</button>
+    </form>
+</body>
+
+<script>
+    document.getElementById("registro-instructor").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+
+        const response = await fetch("http://127.0.0.1:8000/gym/registrar-instructor/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        alert(result.mensaje || result.error);
+    });
+</script>
+</html>

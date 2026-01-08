@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gimnasio - Contador de Calorías</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Ajustes específicos para esta vista que complementan tu style.css */
+        .hidden { display: none; }
+        .flex-group { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; }
+        .stats-container { 
+            display: flex; 
+            justify-content: space-around; 
+            margin-top: 20px;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+        .food-result {
+            background: rgba(255, 77, 0, 0.1);
+            border: 1px dashed var(--accent);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#">Inicio</a>
+        <a href="#">Planes</a>
+        <a href="#">Usuarios</a>
+        <a href="#" style="color: var(--accent);">Calorías</a>
+    </nav>
+
+    <div class="card">
+        <h2>Calculadora de Nutrición</h2>
+        
+        <div class="flex-group">
+            <input type="text" id="foodInput" placeholder="Ej: 1 manzana, 200g pollo...">
+            <button onclick="buscarAlimento()" style="width: auto;">Calcular</button>
+        </div>
+
+        <div id="resultadoBusqueda" class="hidden">
+            <div class="food-result">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3 id="foodName" style="margin: 0; text-align: left;"></h3>
+                        <p style="color: var(--text-dim); margin: 5px 0;">
+                            Calorías: <span id="foodCal" class="status-paid" style="font-size: 1.1rem;">0</span> kcal
+                        </p>
+                    </div>
+                    <button onclick="agregarAlDiario()" style="width: auto; padding: 8px 15px; font-size: 0.8rem;">
+                        + Añadir
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <h3>Resumen del Día</h3>
+            <div class="stats-container">
+                <div>
+                    <p class="caloria-display" id="totalCal">0</p>
+                    <p style="color: var(--text-dim); font-size: 0.8rem; text-transform: uppercase;">Total Calorías</p>
+                </div>
+                <div>
+                    <p class="caloria-display" id="itemCount" style="color: var(--text-main);">0</p>
+                    <p style="color: var(--text-dim); font-size: 0.8rem; text-transform: uppercase;">Alimentos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lógica de la API
+        let diario = { calorias: 0, items: 0 };
+        let lastResult = { name: "", cal: 0 };
+
+        async function buscarAlimento() {
+            const query = document.getElementById('foodInput').value;
+            if(!query) return;
+
+            // Simulación de respuesta de API
+            const mockResponse = {
+                foods: [{ food_name: query, nf_calories: Math.floor(Math.random() * 300) + 50 }]
+            };
+
+            const food = mockResponse.foods[0];
+            lastResult = { name: food.food_name, cal: food.nf_calories };
+            
+            document.getElementById('foodName').innerText = lastResult.name;
+            document.getElementById('foodCal').innerText = lastResult.cal;
+            document.getElementById('resultadoBusqueda').classList.remove('hidden');
+        }
+
+        function agregarAlDiario() {
+            diario.calorias += lastResult.cal;
+            diario.items += 1;
+
+            document.getElementById('totalCal').innerText = diario.calorias;
+            document.getElementById('itemCount').innerText = diario.items;
+            
+            document.getElementById('foodInput').value = "";
+            document.getElementById('resultadoBusqueda').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

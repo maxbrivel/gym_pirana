@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/style.css">
+    <title>Login</title>
+</head>
+<body>
+    <h1>Login</h1>
+
+    <form id="login-form">
+        <h3>Entrada de Socios</h3>
+        <div>
+            <label>Usuario:</label>
+            <input type="text" name="username" required>
+        </div>
+        <div>
+            <label>Contraseña:</label>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit">Entrar</button>
+    </form>
+
+    <script>
+        document.getElementById("login-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target).entries());
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/gym/login/", {
+                    method: "POST",
+                    // VITAL: Para que el navegador guarde la sesión que envía Django
+                    credentials: "include", 
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert(result.mensaje);
+                    window.location.href = "perfil.html"; 
+                } else {
+                    alert(result.error);
+                }
+            } catch (error) {
+                alert("Error de conexión con el servidor");
+            }
+        });
+
+        // Eliminamos el checkSession de aquí para evitar el bucle infinito.
+        // El login es la única página que NO debe redirigir al login si no hay sesión.
+    </script>
+</body>
+</html>

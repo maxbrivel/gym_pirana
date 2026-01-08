@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Seleccionar Plan - Gym</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h3>Planes Disponibles</h3>
+    <div id="contenedor-planes">
+        <p>Cargando planes...</p>
+    </div>
+
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+    <script>
+        // Al cargar, mostramos los planes disponibles
+        window.onload = async () => {
+            const response = await fetch("http://127.0.0.1:8000/gym/planes/");
+            const planes = await response.json();
+            
+            const contenedor = document.getElementById("contenedor-planes");
+            contenedor.innerHTML = ""; 
+
+            planes.forEach(p => {
+                const div = document.createElement("div");
+                div.style.border = "1px solid #000";
+                div.style.margin = "10px";
+                div.style.padding = "15px";
+                
+                div.innerHTML = `
+                    <h4>Plan ${p.tipo}</h4>
+                    <p><strong>Precio:</strong> $${p.precio}</p>
+                    <p><strong>Periodo:</strong> ${p.periodo}</p>
+                    <p>${p.descripcion || 'Sin descripción'}</p>
+                    <button onclick="contratar(${p.id})">Elegir este Plan</button>
+                `;
+                contenedor.appendChild(div);
+            });
+        };
+
+        async function contratar(id) {
+            const response = await fetch("http://127.0.0.1:8000/gym/asignar-plan/", {
+                method: "POST",
+                credentials: "include", // Crucial para que Django sepa qué socio es
+                headers: { 
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]')?.value 
+                },
+                body: JSON.stringify({ plan_id: id })
+            });
+            
+            const res = await response.json();
+            alert(res.mensaje || res.error);
+        }
+    </script>
+</body>
+</html>

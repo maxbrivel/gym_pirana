@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Planes</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>Administrar Planes del Gimnasio</h1>
+
+    <fieldset>
+        <legend>Nuevo Plan</legend>
+        <input type="text" id="tipo" placeholder="Tipo">
+        <input type="number" id="precio" placeholder="Precio">
+        <input type="text" id="periodo" placeholder="Periodo">
+        <input type="text" id="descripcion" placeholder="Descripción">
+        <button onclick="agregarPlan()">Guardar Plan</button>
+    </fieldset>
+
+    <hr>
+
+    <div id="lista-planes">
+        <p>Cargando planes...</p>
+    </div>
+
+    <script>
+        async function cargarPlanes() {
+            const res = await fetch("http://127.0.0.1:8000/gym/planes/");
+            const planes = await res.json();
+            const contenedor = document.getElementById("lista-planes");
+            contenedor.innerHTML = "";
+
+            planes.forEach(p => {
+                contenedor.innerHTML += `
+                    <div style="border-bottom: 1px solid #ddd; padding: 10px;">
+                        <strong>${p.tipo}</strong> - $${p.precio}
+                        <button onclick="eliminarPlan(${p.id})">❌ Eliminar</button>
+                    </div>
+                `;
+            });
+        }
+
+        async function agregarPlan() {
+            const data = {
+                tipo: document.getElementById("tipo").value,
+                precio: document.getElementById("precio").value,
+                periodo: document.getElementById("periodo").value,
+                descripcion: document.getElementById("descripcion").value
+            };
+
+            const res = await fetch("http://127.0.0.1:8000/gym/planes/agregar/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            alert(result.mensaje);
+            cargarPlanes(); // Recargar lista
+        }
+
+        async function eliminarPlan(id) {
+            if(confirm("¿Seguro que quieres borrar este plan?")) {
+                const res = await fetch(`http://127.0.0.1:8000/gym/planes/eliminar/${id}/`, {
+                    method: "POST" // Usamos POST para evitar problemas de CORS con DELETE
+                });
+                const result = await res.json();
+                alert(result.mensaje);
+                cargarPlanes();
+            }
+        }
+
+        window.onload = cargarPlanes;
+    </script>
+</body>
+</html>

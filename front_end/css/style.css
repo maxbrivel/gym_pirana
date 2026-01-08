@@ -1,0 +1,121 @@
+/* Variables de color para cambiar todo el tema rápidamente */
+:root {
+    --bg-dark: #121212;        /* Fondo principal */
+    --bg-card: #1e1e1e;        /* Fondo de tarjetas y contenedores */
+    --accent: #ff4d00;         /* Color de acento (puedes cambiarlo a verde o azul) */
+    --text-main: #ffffff;      /* Texto blanco */
+    --text-dim: #b3b3b3;       /* Texto gris suave */
+    --border: #333333;         /* Bordes sutiles */
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Navegación Moderna */
+nav {
+    background: var(--bg-card);
+    width: 100%;
+    max-width: 800px;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: center;
+    border: 1px solid var(--border);
+}
+
+nav a {
+    color: var(--text-dim);
+    margin: 0 15px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: var(--accent);
+}
+
+/* Títulos */
+h1, h2, h3 {
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+/* Tarjetas (Perfil, Planes, etc.) */
+.perfil-card, fieldset, .socio-item, table {
+    background: var(--bg-card);
+    border: 1px solid var(--border) !important;
+    border-radius: 15px;
+    padding: 25px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* Inputs y Formularios */
+input {
+    background: #2a2a2a;
+    border: 1px solid var(--border);
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    width: calc(100% - 24px);
+    margin-bottom: 15px;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+/* Botones */
+button {
+    background-color: var(--accent);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: 0.3s;
+    width: 100%;
+}
+
+button:hover {
+    filter: brightness(1.2);
+    transform: translateY(-2px);
+}
+
+#cerrar-sesion {
+    background-color: transparent;
+    border: 2px solid #ff3333;
+    color: #ff3333;
+    margin-top: 20px;
+}
+
+#cerrar-sesion:hover {
+    background-color: #ff3333;
+    color: white;
+}
+
+/* Contenedor de Info Plan */
+#contenedor-info-plan {
+    background: #252525;
+    border-left: 5px solid var(--accent);
+    padding: 15px;
+    border-radius: 4px;
+    margin-top: 15px;
+    width: 100%;
+    max-width: 470px;
+}
